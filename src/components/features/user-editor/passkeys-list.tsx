@@ -3,17 +3,15 @@ import type { Passkey } from "liquid-js-sdk";
 import { User } from "@/types/user";
 import {
   Fingerprint,
-  KeyRound,
   Trash2,
   RefreshCw,
   Search,
-  Clock,
   RotateCcw,
   ShieldAlert,
   Cloud,
-  HardDrive,
   Laptop,
   Usb,
+  X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { format, formatDistanceToNow } from "date-fns";
@@ -21,7 +19,6 @@ import { toast } from "sonner";
 import { useUserPasskeys } from "@/hooks/api/use-users";
 import { useDeleteUserPasskey } from "@/hooks/api/use-user-mutations";
 import usePermissions from "@/hooks/use-permissions";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -49,12 +46,13 @@ const formatTimestamp = (value: string | null) => {
     return { formatted: value, relative: "" };
   }
   return {
-    formatted: format(date, "MMM d, yyyy • h:mm a"),
+    formatted: format(date, "MMM d, yyyy"),
+    full: format(date, "MMM d, yyyy · h:mm a"),
     relative: formatDistanceToNow(date, { addSuffix: true }),
   };
 };
 
-const PasskeyCard = ({
+const PasskeyRow = ({
   passkey,
   canDelete,
   isDeleting,
@@ -76,72 +74,105 @@ const PasskeyCard = ({
     [passkey.lastUsedAt]
   );
   const isMultiDevice = passkey.deviceType === "multiDevice";
+  const transportsText =
+    passkey.transports && passkey.transports.length > 0
+      ? passkey.transports.join(", ")
+      : null;
 
   return (
-    <div className="rounded-xl border border-border/70 bg-card/70 hover:border-border hover:shadow-xs transition-all duration-200 overflow-hidden">
-      <div className="p-3.5 sm:p-4 space-y-3">
-        {/* Top Row: Name, Badges, Delete */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0 mt-0.5">
-              <Fingerprint className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold tracking-tight text-foreground truncate">
-                  {displayName}
+    <div className="px-6 py-3.5 hover:bg-muted/30 transition-colors">
+      <div className="flex items-start justify-between gap-4">
+        {/* Left: Icon + Details */}
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          {isMultiDevice ? (
+            <Laptop className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+          ) : (
+            <Usb className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+          )}
+
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-sm font-medium text-foreground truncate">
+                {displayName}
+              </span>
+              {passkey.backedUp ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <Cloud className="h-3 w-3" />
+                  {t("label.passkey-backed-up")}
                 </span>
-                <Badge
-                  variant="outline"
-                  className="text-[10px] px-1.5 py-0 font-medium bg-muted/50 border-border/70 flex items-center gap-1"
-                >
-                  {isMultiDevice ? (
-                    <Laptop className="h-2.5 w-2.5 text-primary" />
-                  ) : (
-                    <Usb className="h-2.5 w-2.5 text-muted-foreground" />
-                  )}
-                  {isMultiDevice
-                    ? t("label.passkey-multi-device")
-                    : t("label.passkey-single-device")}
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className={`text-[10px] px-1.5 py-0 font-medium flex items-center gap-1 ${
-                    passkey.backedUp
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                      : "border-border/70 bg-muted/40 text-muted-foreground"
-                  }`}
-                >
-                  {passkey.backedUp ? (
-                    <Cloud className="h-2.5 w-2.5" />
-                  ) : (
-                    <HardDrive className="h-2.5 w-2.5" />
-                  )}
-                  {passkey.backedUp
-                    ? t("label.passkey-backed-up")
-                    : t("label.passkey-not-backed-up")}
-                </Badge>
-              </div>
-              <p className="text-[11px] font-mono text-muted-foreground truncate mt-0.5">
-                {passkey._id}
-              </p>
+              ) : (
+                <span className="text-[11px] text-muted-foreground">
+                  {t("label.passkey-not-backed-up")}
+                </span>
+              )}
             </div>
+
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+              <span>
+                {isMultiDevice
+                  ? t("label.passkey-multi-device")
+                  : t("label.passkey-single-device")}
+              </span>
+              {transportsText && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono text-[11px] lowercase">
+                    {transportsText}
+                  </span>
+                </>
+              )}
+              {createdInfo && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span title={createdInfo.full || createdInfo.relative}>
+                    {t("label.passkey-created")} {createdInfo.formatted}
+                  </span>
+                </>
+              )}
+              <span className="sm:hidden" aria-hidden="true">
+                ·
+              </span>
+              <span
+                className="sm:hidden"
+                title={lastUsedInfo?.full || undefined}
+              >
+                {lastUsedInfo
+                  ? `${t("label.passkey-last-used")} ${lastUsedInfo.relative}`
+                  : t("label.passkey-never-used")}
+              </span>
+            </div>
+
+            <p className="text-[11px] font-mono text-muted-foreground/70 truncate select-all">
+              {passkey._id}
+            </p>
           </div>
+        </div>
+
+        {/* Right: Last Used & Revoke Action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span
+            className="hidden sm:inline-block text-xs text-muted-foreground tabular-nums text-right"
+            title={lastUsedInfo?.full || undefined}
+          >
+            {lastUsedInfo
+              ? `${t("label.passkey-last-used")} ${lastUsedInfo.relative}`
+              : t("label.passkey-never-used")}
+          </span>
 
           {canDelete && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button
-                  variant="outline"
+                  variant="ghost"
                   size="icon"
                   disabled={isDeleting}
-                  className="h-8 w-8 rounded-lg border-border/70 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30 transition-colors shrink-0"
+                  className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                   title={t("action.delete-passkey")}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-2xl border-border/80">
+              <AlertDialogContent className="rounded-xl">
                 <AlertDialogHeader>
                   <AlertDialogTitle>
                     {t("message.delete-passkey-title", { name: displayName })}
@@ -151,13 +182,11 @@ const PasskeyCard = ({
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel className="rounded-xl">
-                    {t("button.cancel")}
-                  </AlertDialogCancel>
+                  <AlertDialogCancel>{t("button.cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() => onDelete(passkey)}
                     disabled={isDeleting}
-                    className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
                     {t("button.delete")}
                   </AlertDialogAction>
@@ -166,93 +195,27 @@ const PasskeyCard = ({
             </AlertDialog>
           )}
         </div>
-
-        {/* Metadata Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          {/* Transports */}
-          <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/40 border border-border/50">
-            <KeyRound className="h-4 w-4 text-primary shrink-0" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-                {t("label.passkey-transports")}
-              </p>
-              <div className="flex flex-wrap gap-1 mt-0.5">
-                {passkey.transports && passkey.transports.length > 0 ? (
-                  passkey.transports.map((transport) => (
-                    <Badge
-                      key={transport}
-                      variant="secondary"
-                      className="text-[10px] px-1.5 py-0 font-mono lowercase"
-                    >
-                      {transport}
-                    </Badge>
-                  ))
-                ) : (
-                  <span className="text-xs text-muted-foreground">—</span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Registered At */}
-          <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/40 border border-border/50">
-            <Clock className="h-4 w-4 text-primary shrink-0" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-                {t("label.passkey-created")}
-              </p>
-              <p
-                className="font-mono text-[11px] font-medium text-foreground truncate mt-0.5"
-                title={createdInfo?.relative || undefined}
-              >
-                {createdInfo?.formatted || "—"}
-              </p>
-            </div>
-          </div>
-
-          {/* Last Used At */}
-          <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/40 border border-border/50">
-            <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
-                {t("label.passkey-last-used")}
-              </p>
-              <p
-                className="font-mono text-[11px] font-medium text-foreground truncate mt-0.5"
-                title={lastUsedInfo?.formatted || undefined}
-              >
-                {lastUsedInfo?.relative || t("label.passkey-never-used")}
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
 };
 
 const PasskeysSkeleton = () => (
-  <div className="space-y-3 animate-in fade-in-50 duration-200">
-    {Array.from({ length: 2 }).map((_, idx) => (
-      <div
-        key={idx}
-        className="rounded-xl border border-border/60 bg-card p-4 space-y-3"
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="h-8 w-8 rounded-lg" />
-            <div className="space-y-1.5">
+  <div className="divide-y divide-border/50">
+    {Array.from({ length: 3 }).map((_, idx) => (
+      <div key={idx} className="px-6 py-3.5 flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3 flex-1">
+          <Skeleton className="h-4 w-4 rounded mt-0.5 shrink-0" />
+          <div className="space-y-2 flex-1">
+            <div className="flex items-center gap-2">
               <Skeleton className="h-4 w-36" />
-              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-3 w-20" />
             </div>
+            <Skeleton className="h-3 w-64" />
+            <Skeleton className="h-3 w-40" />
           </div>
-          <Skeleton className="h-8 w-8 rounded-lg" />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <Skeleton className="h-12 rounded-lg" />
-          <Skeleton className="h-12 rounded-lg" />
-          <Skeleton className="h-12 rounded-lg" />
-        </div>
+        <Skeleton className="h-8 w-8 rounded shrink-0" />
       </div>
     ))}
   </div>
@@ -305,60 +268,65 @@ export default function PasskeysList({ user }: PasskeysListProps) {
   };
 
   return (
-    <div className="space-y-3.5">
-      {/* Search & Refresh Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+    <div className="flex flex-col flex-1 min-h-0">
+      {/* Toolbar */}
+      <div className="px-6 py-3 border-b border-border/50 bg-muted/20 flex items-center gap-2.5 shrink-0">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           <Input
             placeholder={t("placeholder.search-passkeys")}
-            className="pl-8 text-xs h-9 bg-card border-border/70 rounded-lg"
+            className="pl-8 pr-7 h-8 text-xs bg-background"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={t("button.reset")}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 justify-between sm:justify-end shrink-0">
-          <Badge
-            variant="secondary"
-            className="text-xs font-medium px-2.5 py-1 rounded-lg"
-          >
-            {t("label.passkeys-count", { count: passkeys.length })}
-          </Badge>
+        <span className="text-xs text-muted-foreground tabular-nums shrink-0 px-1">
+          {t("label.passkeys-count", { count: passkeys.length })}
+        </span>
 
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => refetch()}
-            disabled={isRefetching || isLoading}
-            className="h-9 w-9 shrink-0 rounded-lg"
-            title={t("button.refresh")}
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${
-                isRefetching ? "animate-spin text-primary" : "text-muted-foreground"
-              }`}
-            />
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => refetch()}
+          disabled={isRefetching || isLoading}
+          className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+          title={t("button.refresh")}
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${
+              isRefetching ? "animate-spin text-primary" : ""
+            }`}
+          />
+        </Button>
       </div>
 
-      {/* Passkeys List */}
-      <div className="space-y-2.5 max-h-[440px] overflow-y-auto pr-1">
+      {/* Scrollable List */}
+      <div className="flex-1 min-h-0 overflow-y-auto">
         {isLoading ? (
           <PasskeysSkeleton />
         ) : isError ? (
-          <div className="py-8">
+          <div className="py-10 px-6">
             <EmptyState
               title={t("error.passkey-load-failed")}
               description={t("error.load-failed")}
-              icon={<ShieldAlert className="w-6 h-6 text-destructive" />}
+              icon={<ShieldAlert className="w-5 h-5 text-destructive" />}
             >
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => refetch()}
-                className="mt-2 text-xs"
+                className="mt-1 text-xs"
               >
                 <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
                 {t("button.refresh")}
@@ -366,7 +334,7 @@ export default function PasskeysList({ user }: PasskeysListProps) {
             </EmptyState>
           </div>
         ) : filteredPasskeys.length === 0 ? (
-          <div className="py-8">
+          <div className="py-10 px-6">
             <EmptyState
               title={
                 searchQuery
@@ -378,14 +346,14 @@ export default function PasskeysList({ user }: PasskeysListProps) {
                   ? t("message.no-matching-passkeys-desc")
                   : t("message.no-passkeys-desc")
               }
-              icon={<Fingerprint className="w-6 h-6 text-muted-foreground" />}
+              icon={<Fingerprint className="w-5 h-5 text-muted-foreground" />}
             >
               {searchQuery && (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setSearchQuery("")}
-                  className="mt-2 text-xs"
+                  className="mt-1 text-xs"
                 >
                   <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
                   {t("button.reset")}
@@ -394,15 +362,17 @@ export default function PasskeysList({ user }: PasskeysListProps) {
             </EmptyState>
           </div>
         ) : (
-          filteredPasskeys.map((passkey) => (
-            <PasskeyCard
-              key={passkey._id}
-              passkey={passkey}
-              canDelete={canDelete}
-              isDeleting={isDeleting}
-              onDelete={handleDelete}
-            />
-          ))
+          <div className="divide-y divide-border/50">
+            {filteredPasskeys.map((passkey) => (
+              <PasskeyRow
+                key={passkey._id}
+                passkey={passkey}
+                canDelete={canDelete}
+                isDeleting={isDeleting}
+                onDelete={handleDelete}
+              />
+            ))}
+          </div>
         )}
       </div>
     </div>
