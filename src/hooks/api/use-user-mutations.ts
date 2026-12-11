@@ -118,3 +118,24 @@ export const useUpdateAccess = () => {
     },
   });
 };
+
+export const useDeleteUserPasskey = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ passkeyId }: { passkeyId: string; userId: string }) => {
+      const response = await liquid.admin.users.deletePasskey({ passkeyId });
+      if (!response.ok) {
+        const errData: any = response.data;
+        throw new Error(
+          errData?.error || errData?.message || "Failed to delete passkey"
+        );
+      }
+      return response.data;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["userPasskeys", variables.userId],
+      });
+    },
+  });
+};

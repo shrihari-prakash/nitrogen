@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { liquid } from "@/service/liquid";
 import { User } from "@/types/user";
+import type { Passkey } from "liquid-js-sdk";
 
 export const useUsers = (limit: number = 100) => {
   return useInfiniteQuery({
@@ -85,6 +86,25 @@ export const useLoginHistory = (userId: string) => {
         target: userId,
       });
       return (response.data as any)?.records;
+    },
+    enabled: !!userId,
+  });
+};
+
+export const useUserPasskeys = (userId: string) => {
+  return useQuery({
+    queryKey: ["userPasskeys", userId],
+    queryFn: async (): Promise<Passkey[]> => {
+      const response = await liquid.admin.users.listPasskeys({
+        target: userId,
+      });
+      if (!response.ok) {
+        const errData: any = response.data;
+        throw new Error(
+          errData?.error || errData?.message || "Failed to load passkeys"
+        );
+      }
+      return response.data?.passkeys ?? [];
     },
     enabled: !!userId,
   });

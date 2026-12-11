@@ -18,6 +18,7 @@ import SubscriptionManager from "./subscription-manager";
 import CustomDataEditor from "./custom-data-editor";
 import CreditsEditor from "./credits-editor";
 import { LoginHistoryDialog } from "./login-history-dialog";
+import { PasskeysDialog } from "./passkeys-dialog";
 import { useTranslation } from "react-i18next";
 import { useUser } from "@/hooks/api/use-users";
 
@@ -92,9 +93,17 @@ const UserEditor = function ({ params }: { params: { id: string } }) {
               <ProfileCard user={user} />
               
               {scopes &&
-                isPermissionAllowed("admin:profile:login-history:read") && (
+                (isPermissionAllowed("admin:profile:login-history:read") ||
+                  isPermissionAllowed("admin:profile:passkey:read")) && (
                   <EditorSection title={t("heading.security")} icon={Shield}>
-                    <LoginHistoryDialog user={user} />
+                    <div className="flex flex-wrap gap-2">
+                      {isPermissionAllowed("admin:profile:login-history:read") && (
+                        <LoginHistoryDialog user={user} />
+                      )}
+                      {isPermissionAllowed("admin:profile:passkey:read") && (
+                        <PasskeysDialog user={user} />
+                      )}
+                    </div>
                   </EditorSection>
                 )}
 

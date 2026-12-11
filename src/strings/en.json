@@ -282,7 +282,34 @@
   "label.selected-count": "{{count}} selected",
   "placeholder.search-permissions": "Search permissions by name, path, or description...",
   "message.no-matching-permissions": "No matching permissions",
-  "message.no-matching-permissions-desc": "No permissions match your current search query or active filter."
+  "message.no-matching-permissions-desc": "No permissions match your current search query or active filter.",
+
+  "heading.manage-passkeys": "Registered Passkeys",
+  "message.manage-passkeys": "Manage Passkeys",
+  "message.manage-passkeys-desc": "Inspect and revoke WebAuthn passkeys registered to this account",
+  "message.delete-passkey-title": "Delete passkey \"{{name}}\"?",
+  "message.delete-passkey-desc": "This will immediately revoke this passkey. The user will no longer be able to sign in with it unless they register a new one.",
+  "message.deleting-passkey": "Deleting passkey...",
+  "message.passkey-deleted": "Passkey deleted",
+  "error.passkey-delete-failed": "Failed to delete passkey",
+  "error.passkey-load-failed": "Failed to load passkeys",
+  "message.no-passkeys": "No passkeys registered",
+  "message.no-passkeys-desc": "This user has not registered any passkeys yet.",
+  "message.no-matching-passkeys": "No matching passkeys",
+  "message.no-matching-passkeys-desc": "No passkeys match your search query.",
+  "placeholder.search-passkeys": "Search passkeys by name, device type, or transport...",
+  "label.passkey-device-type": "Device Type",
+  "label.passkey-multi-device": "Synced (Multi-Device)",
+  "label.passkey-single-device": "Device-Bound",
+  "label.passkey-backed-up": "Synced / Backed Up",
+  "label.passkey-not-backed-up": "Local Only",
+  "label.passkey-transports": "Transports",
+  "label.passkey-created": "Registered",
+  "label.passkey-last-used": "Last Used",
+  "label.passkey-never-used": "Never used",
+  "action.delete-passkey": "Delete Passkey",
+  "label.passkeys-count": "{{count}} passkey",
+  "label.passkeys-count_other": "{{count}} passkeys"
 }
 
 
