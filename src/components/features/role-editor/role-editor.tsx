@@ -56,15 +56,16 @@ export default function RoleEditor({
     id: undefined,
     displayName: undefined,
     description: undefined,
-    rank: 0,
+    ranking: 0,
   };
 
   const form = useForm({
     defaultValues: formDefaults,
   });
 
-  const { mutateAsync: createRole } = useCreateRole();
-  const { mutateAsync: updateRole } = useUpdateRole();
+  const { mutateAsync: createRole, isPending: isCreating } = useCreateRole();
+  const { mutateAsync: updateRole, isPending: isUpdating } = useUpdateRole();
+  const isSubmitting = isCreating || isUpdating;
 
   async function create(formValues: any) {
     const promise = createRole(formValues);
@@ -145,6 +146,12 @@ export default function RoleEditor({
     return null;
   }
 
+  const showPermissions =
+    Boolean(role) &&
+    Boolean(scopes) &&
+    isPermissionAllowed("admin:profile:access:write") &&
+    role?.id !== "super_admin";
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
@@ -158,110 +165,145 @@ export default function RoleEditor({
             <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
         ) : (
-          <Button variant="default" className="gap-1.5 h-9 px-3 shrink-0" data-t="create-role-button">
+          <Button
+            variant="default"
+            className="gap-1.5 h-9 px-3 shrink-0"
+            data-t="create-role-button"
+          >
             <PlusCircle className="h-4 w-4" />
             <span>{t("button.create-role")}</span>
           </Button>
         )}
       </SheetTrigger>
-      <SheetContent
-        className="w-full md:!max-w-[500px] overflow-y-auto flex flex-col justify-between p-0 gap-0"
-      >
-        <SheetHeader className="p-6 pb-4 border-b border-border/40 bg-card/60">
-          <SheetTitle className="text-xl font-bold tracking-tight text-left">
+      <SheetContent className="w-full sm:!max-w-[500px] p-0 gap-0 flex flex-col overflow-hidden">
+        <SheetHeader className="px-6 py-4 border-b border-border/60 shrink-0 text-left pr-12 space-y-1">
+          <SheetTitle className="text-base font-semibold tracking-tight">
             {role ? t("heading.update-role") : t("heading.create-role")}
           </SheetTitle>
-          <SheetDescription className="text-xs text-muted-foreground mt-0.5 text-left">
-            {role ? "Modify role settings and ranking." : "Create a new role definition."}
+          <SheetDescription className="text-xs text-muted-foreground">
+            {role
+              ? "Modify role settings and ranking."
+              : "Create a new role definition."}
           </SheetDescription>
         </SheetHeader>
+
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="flex-1 flex flex-col justify-between"
+            className="flex-1 min-h-0 flex flex-col"
           >
-            <div className="p-6 space-y-4 overflow-y-auto flex-1">
-              {role && scopes && isPermissionAllowed("admin:profile:access:write") && role.id !== "super_admin" && (
-                <div>
-                  <FormLabel className="block mb-2">{t("heading.permissions")}</FormLabel>
-                  <ScopeSelector
-                    entity={role}
-                    setEntity={() => {
-                      refreshRoles();
-                      if (onUpdate) onUpdate(role);
-                    }}
-                    scopes={scopes}
-                    type="role"
-                    warning
+            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-border/60">
+              {showPermissions && role && scopes && (
+                <section className="px-6 py-5 space-y-3">
+                  <h4 className="text-sm font-semibold text-foreground tracking-tight">
+                    {t("heading.permissions")}
+                  </h4>
+                  <div>
+                    <ScopeSelector
+                      entity={role}
+                      setEntity={() => {
+                        refreshRoles();
+                        if (onUpdate) onUpdate(role);
+                      }}
+                      scopes={scopes}
+                      type="role"
+                      warning
+                    />
+                  </div>
+                </section>
+              )}
+
+              <section className="px-6 py-5 space-y-4">
+                <FormField
+                  control={form.control}
+                  name="id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">
+                        {t("label.role-id")}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          autoCapitalize="none"
+                          minLength={1}
+                          disabled={!!role}
+                          className="font-mono text-xs"
+                        />
+                      </FormControl>
+                      <FormDescription className="text-[11px]">
+                        {t("message.username-help")}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-[1fr_110px] gap-3">
+                  <FormField
+                    control={form.control}
+                    name="displayName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs">
+                          {t("label.display-name")}
+                        </FormLabel>
+                        <FormControl>
+                          <Input {...field} minLength={1} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="ranking"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs">
+                          {t("label.rank")}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type="number"
+                            className="tabular-nums"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
                 </div>
-              )}
-              <FormField
-                control={form.control}
-                name="id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("label.role-id")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        autoCapitalize="none"
-                        minLength={1}
-                        disabled={!!role}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      {t("message.username-help")}
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="displayName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("label.display-name")}</FormLabel>
-                    <FormControl>
-                      <Input {...field} minLength={1} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("label.description")}</FormLabel>
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="ranking"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("label.rank")}</FormLabel>
-                    <FormControl>
-                      <Input {...field} type="number" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs">
+                        {t("label.description")}
+                      </FormLabel>
+                      <FormControl>
+                        <Input {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </section>
             </div>
-            <SheetFooter className="p-4 border-t border-border/40 bg-card/60 flex items-center justify-between sm:justify-between">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)} className="text-xs hidden md:block">
+
+            <SheetFooter className="px-6 py-3.5 border-t border-border/60 shrink-0 flex flex-row items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setOpen(false)}
+              >
                 {t("button.cancel")}
               </Button>
-              <Button type="submit" size="sm" className="text-xs font-semibold">
+              <Button type="submit" disabled={isSubmitting}>
                 {role ? t("button.save-changes") : t("button.create")}
               </Button>
             </SheetFooter>
