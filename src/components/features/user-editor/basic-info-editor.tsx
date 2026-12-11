@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SheetFooter } from "@/components/ui/sheet";
 import CountriesContext from "@/context/countries-context";
 import EditableFieldsContext from "@/context/editable-fields-context";
 import MeContext from "@/context/me-context";
@@ -92,8 +91,6 @@ export default function BasicInfoEditor({
     if (!countries) refreshCountries();
   }, [countries, refreshCountries]);
 
-  console.log(countries);
-
   const shouldAllowFieldEdit = (field: string) => {
     if (!isPermissionAllowed("admin:profile:write")) {
       return false;
@@ -153,7 +150,6 @@ export default function BasicInfoEditor({
         formValues[key] = "__unset__";
       }
     });
-    console.log(formValues);
     let promise;
     try {
       promise = updateUser({
@@ -192,58 +188,45 @@ export default function BasicInfoEditor({
   }
 
   return (
-    <div className="grid gap-4">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("label.id")}</FormLabel>
-                <div className="flex">
-                  <FormControl>
-                    <Input disabled {...field} className="bg-muted" />
-                  </FormControl>
-                  <Button
-                    onClick={copyId}
-                    type="button"
-                    className="ml-2"
-                    variant="outline"
-                    title="Copy ID"
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
-          <FormField
-            control={form.control}
-            name="username"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("label.username")}</FormLabel>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="_id"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-xs">{t("label.id")}</FormLabel>
+              <div className="flex gap-1.5">
                 <FormControl>
                   <Input
+                    disabled
                     {...field}
-                    disabled={!shouldAllowFieldEdit("username")}
+                    className="bg-muted/50 font-mono text-xs"
                   />
                 </FormControl>
-                <FormDescription>{t("message.username-help")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                <Button
+                  onClick={copyId}
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="shrink-0 text-muted-foreground hover:text-foreground"
+                  title="Copy ID"
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <FormField
             control={form.control}
             name="firstName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("label.first-name")}</FormLabel>
+                <FormLabel className="text-xs">{t("label.first-name")}</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -254,13 +237,13 @@ export default function BasicInfoEditor({
               </FormItem>
             )}
           />
-          
+
           <FormField
             control={form.control}
             name="middleName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("label.middle-name")}</FormLabel>
+                <FormLabel className="text-xs">{t("label.middle-name")}</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -271,13 +254,13 @@ export default function BasicInfoEditor({
               </FormItem>
             )}
           />
-          
+
           <FormField
             control={form.control}
             name="lastName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("label.last-name")}</FormLabel>
+                <FormLabel className="text-xs">{t("label.last-name")}</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -288,13 +271,35 @@ export default function BasicInfoEditor({
               </FormItem>
             )}
           />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FormField
+            control={form.control}
+            name="username"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xs">{t("label.username")}</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    disabled={!shouldAllowFieldEdit("username")}
+                  />
+                </FormControl>
+                <FormDescription className="text-[11px]">
+                  {t("message.username-help")}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <FormField
             control={form.control}
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("label.email")}</FormLabel>
+                <FormLabel className="text-xs">{t("label.email")}</FormLabel>
                 <FormControl>
                   <Input {...field} disabled={!shouldAllowFieldEdit("email")} />
                 </FormControl>
@@ -302,13 +307,15 @@ export default function BasicInfoEditor({
               </FormItem>
             )}
           />
-          
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FormField
             control={form.control}
             name="role"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("label.role")}</FormLabel>
+                <FormLabel className="text-xs">{t("label.role")}</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
@@ -336,27 +343,10 @@ export default function BasicInfoEditor({
 
           <FormField
             control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("label.password")}</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    disabled={!shouldAllowFieldEdit("password")}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
-          <FormField
-            control={form.control}
             name="country"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("label.country")}</FormLabel>
+                <FormLabel className="text-xs">{t("label.country")}</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   defaultValue={field.value}
@@ -382,13 +372,15 @@ export default function BasicInfoEditor({
               </FormItem>
             )}
           />
+        </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FormField
             control={form.control}
             name="organization"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("label.organization")}</FormLabel>
+                <FormLabel className="text-xs">{t("label.organization")}</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -399,41 +391,60 @@ export default function BasicInfoEditor({
               </FormItem>
             )}
           />
-          
+
           <FormField
             control={form.control}
-            name="emailVerified"
+            name="password"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm bg-card h-[72px]">
-                <div className="space-y-1 leading-none pr-4">
-                  <FormLabel className="text-base font-medium">{t("label.email-verified")}</FormLabel>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {t("message.email-verified-description")}
-                  </p>
-                </div>
+              <FormItem>
+                <FormLabel className="text-xs">{t("label.password")}</FormLabel>
                 <FormControl>
-                  <Checkbox
-                    defaultChecked={field.value}
-                    onCheckedChange={field.onChange}
-                    disabled={!shouldAllowFieldEdit("emailVerified")}
+                  <Input
+                    {...field}
+                    disabled={!shouldAllowFieldEdit("password")}
                   />
                 </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
+        </div>
 
-          <SheetFooter className="mt-6 flex justify-end">
-            <Button
-              type="submit"
-              disabled={!isPermissionAllowed("admin:profile:write")}
-              className="w-full sm:w-auto"
-            >
-              <Save className="h-4 w-4 mr-2" />
-              {submitting ? t("button.saving") : t("button.save-basic-info")}
-            </Button>
-          </SheetFooter>
-        </form>
-      </Form>
-    </div>
+        <FormField
+          control={form.control}
+          name="emailVerified"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between gap-4 pt-1 space-y-0">
+              <div className="space-y-0.5">
+                <FormLabel className="text-sm font-medium">
+                  {t("label.email-verified")}
+                </FormLabel>
+                <p className="text-xs text-muted-foreground">
+                  {t("message.email-verified-description")}
+                </p>
+              </div>
+              <FormControl>
+                <Checkbox
+                  defaultChecked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={!shouldAllowFieldEdit("emailVerified")}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+
+        <div className="flex justify-end pt-2">
+          <Button
+            type="submit"
+            disabled={!isPermissionAllowed("admin:profile:write") || submitting}
+            className="w-full sm:w-auto"
+          >
+            <Save className="h-4 w-4 mr-2" />
+            {submitting ? t("button.saving") : t("button.save-basic-info")}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }

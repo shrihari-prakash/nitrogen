@@ -16,7 +16,8 @@ const CustomDataEditor = ({ user }: { user: User }) => {
     user.customData ? JSON.stringify(user.customData, null, 4) : `{}`
   );
   const [isFormatting, setIsFormatting] = useState(false);
-  const { mutateAsync: updateCustomData, isPending: submitting } = useUpdateCustomData();
+  const { mutateAsync: updateCustomData, isPending: submitting } =
+    useUpdateCustomData();
 
   const { t } = useTranslation();
 
@@ -66,34 +67,43 @@ const CustomDataEditor = ({ user }: { user: User }) => {
   }
 
   return (
-    <div className="grid gap-4">
-      <div>
-        <p className="text-sm text-muted-foreground">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
           {t("message.custom-data-description")}
         </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={formatJson}
+          className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground shrink-0"
+        >
+          {isFormatting ? (
+            <Check className="w-3.5 h-3.5 mr-1 text-emerald-500" />
+          ) : (
+            <Wand2 className="w-3.5 h-3.5 mr-1" />
+          )}
+          {t("button.format")}
+        </Button>
       </div>
 
-      <div className="relative group rounded-md border bg-muted/20">
+      <div className="rounded-lg border border-border/70 bg-muted/20 overflow-hidden">
         <Editor
           value={customData}
           onValueChange={(code) => setCustomData(code)}
           highlight={(code) => highlight(code, languages.json)}
-          padding={16}
-          className="text-sm font-mono min-h-[200px]"
+          padding={14}
+          className="text-xs font-mono min-h-[180px]"
         />
-        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
-          <Button size="sm" variant="outline" onClick={formatJson} className="h-7 text-xs">
-            {isFormatting ? <Check className="w-3 h-3 mr-1" /> : <Wand2 className="w-3 h-3 mr-1" />}
-            {t("button.format")}
-          </Button>
-        </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end pt-1">
         <Button
           type="submit"
           onClick={onSubmit}
           disabled={submitting}
+          className="w-full sm:w-auto"
         >
           <Save className="h-4 w-4 mr-2" />
           {submitting ? t("button.saving") : t("button.save-custom-data")}

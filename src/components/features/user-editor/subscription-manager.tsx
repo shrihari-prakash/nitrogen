@@ -40,7 +40,8 @@ export default function SubscriptionManager({
   user: User;
   setUser?: any;
 }) {
-  const { mutateAsync: updateSubscription, isPending: submitting } = useUpdateSubscription();
+  const { mutateAsync: updateSubscription, isPending: submitting } =
+    useUpdateSubscription();
 
   const { subscriptionTiers, refreshSubscriptionTiers } = useContext(
     SubscriptionTiersContext
@@ -116,103 +117,105 @@ export default function SubscriptionManager({
   };
 
   return (
-    <>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          <div className="md:flex">
-            <FormField
-              control={form.control}
-              name="tier"
-              render={({ field }) => (
-                <FormItem className="flex flex-col w-full md:w-1/2 mr-0 mb-2 md:mr-2 md:mb-0">
-                  <Select
-                    defaultValue={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="capitalize">
-                        <SelectValue placeholder="Select Tier" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent defaultValue={field.value}>
-                      <SelectGroup>
-                        {subscriptionTiers.map((subscriptionTier) => (
-                          <SelectItem
-                            value={subscriptionTier.name}
-                            key={subscriptionTier.name}
-                            className="capitalize"
-                          >
-                            {subscriptionTier.name}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="expiry"
-              render={({ field }) => (
-                <FormItem className="flex flex-col w-full md:w-1/2 mr-0 mb-2 md:mr-2 md:mb-0">
-                  <Popover modal={true}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={
-                            "pl-3 text-left font-normal" +
-                            (!field.value && "text-muted-foreground")
-                          }
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2.5 items-start">
+          <FormField
+            control={form.control}
+            name="tier"
+            render={({ field }) => (
+              <FormItem className="space-y-1">
+                <Select
+                  defaultValue={field.value}
+                  onValueChange={field.onChange}
+                >
+                  <FormControl>
+                    <SelectTrigger className="capitalize">
+                      <SelectValue placeholder="Select Tier" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent defaultValue={field.value}>
+                    <SelectGroup>
+                      {subscriptionTiers.map((subscriptionTier) => (
+                        <SelectItem
+                          value={subscriptionTier.name}
+                          key={subscriptionTier.name}
+                          className="capitalize"
                         >
-                          {field.value ? (
-                            format(new Date(field.value), "PPP")
-                          ) : (
-                            <span>{t("label.pick-date")}</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        captionLayout="dropdown"
-                        startMonth={
-                          new Date(Date.now() - 5 * 365 * 24 * 60 * 60 * 1000)
-                        } // ~5 years
-                        endMonth={
-                          new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000)
-                        } // ~5 years
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) =>
-                          date < new Date(Date.now() - 86400000)
+                          {subscriptionTier.name}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="expiry"
+            render={({ field }) => (
+              <FormItem className="flex flex-col space-y-1">
+                <Popover modal={true}>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant="outline"
+                        className={
+                          "pl-3 text-left font-normal justify-between" +
+                          (!field.value ? " text-muted-foreground" : "")
                         }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button
-              type="submit"
-              variant="outline"
-              className="w-full md:w-fit"
-              disabled={submitting}
-            >
-              {submitting ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
-        </form>
-      </Form>
-    </>
+                      >
+                        <span className="truncate">
+                          {field.value
+                            ? format(new Date(field.value), "PPP")
+                            : t("label.pick-date")}
+                        </span>
+                        <CalendarIcon className="ml-2 h-4 w-4 opacity-50 shrink-0" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      captionLayout="dropdown"
+                      startMonth={
+                        new Date(Date.now() - 5 * 365 * 24 * 60 * 60 * 1000)
+                      }
+                      endMonth={
+                        new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000)
+                      }
+                      selected={field.value}
+                      onSelect={field.onChange}
+                      disabled={(date) =>
+                        date < new Date(Date.now() - 86400000)
+                      }
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button
+            type="submit"
+            variant="outline"
+            size="icon"
+            className="w-full sm:w-9 shrink-0"
+            disabled={submitting}
+            title={t("button.save-changes")}
+          >
+            {submitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }

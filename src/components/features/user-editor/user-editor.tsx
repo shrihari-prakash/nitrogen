@@ -5,7 +5,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { XCircle, Shield, KeyRound, User as UserIcon, Sliders, CreditCard, Coins, Database } from "lucide-react";
+import { XCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import Loader from "@/components/ui/loader";
 import AdminSwitches from "./admin-switches";
@@ -24,31 +24,26 @@ import { useUser } from "@/hooks/api/use-users";
 
 const EditorSection = ({
   title,
-  icon: Icon,
   children,
 }: {
   title: string;
-  icon?: any;
   children: React.ReactNode;
 }) => (
-  <div className="rounded-xl border border-border/70 bg-card/60 p-3.5 md:p-4 my-3 shadow-xs space-y-2.5 transition-colors">
-    <div className="flex items-center gap-2 pb-2 border-b border-border/40">
-      {Icon && <Icon className="h-4 w-4 text-primary shrink-0" />}
-      <h4 className="text-sm font-bold text-foreground tracking-tight">{title}</h4>
-    </div>
+  <section className="px-6 py-5 space-y-4">
+    <h4 className="text-sm font-semibold text-foreground tracking-tight">
+      {title}
+    </h4>
     <div>{children}</div>
-  </div>
+  </section>
 );
 
 const UserEditor = function ({ params }: { params: { id: string } }) {
   const [, setLocation] = useLocation();
   const { data: user, isError: loadError } = useUser(params.id);
-  const setUser = () => { };
+  const setUser = () => {};
 
   const { isPermissionAllowed } = usePermissions();
-
   const { t } = useTranslation();
-
   const { scopes, refreshScopes } = useContext(ScopesContext);
 
   const isUserSuperAdmin = () => {
@@ -72,45 +67,49 @@ const UserEditor = function ({ params }: { params: { id: string } }) {
     return null;
   }
 
-  return (
-    <>
-      <Sheet defaultOpen={true} onOpenChange={onOpenChange}>
-        <SheetContent className="w-full md:!max-w-[550px] overflow-y-auto">
-          <SheetHeader>
-            <SheetTitle>{t("heading.edit-user")}</SheetTitle>
-          </SheetHeader>
-          {!user ? (
-            loadError ? (
-              <div className="flex items-center justify-center h-full w-full">
-                <XCircle size={22} className="mr-2" />
-                {t("error.load-failed")}
-              </div>
-            ) : (
-              <Loader className="!h-[calc(100%-28px)]" />
-            )
-          ) : (
-            <>
-              <ProfileCard user={user} />
-              
-              {scopes &&
-                (isPermissionAllowed("admin:profile:login-history:read") ||
-                  isPermissionAllowed("admin:profile:passkey:read")) && (
-                  <EditorSection title={t("heading.security")} icon={Shield}>
-                    <div className="flex flex-wrap gap-2">
-                      {isPermissionAllowed("admin:profile:login-history:read") && (
-                        <LoginHistoryDialog user={user} />
-                      )}
-                      {isPermissionAllowed("admin:profile:passkey:read") && (
-                        <PasskeysDialog user={user} />
-                      )}
-                    </div>
-                  </EditorSection>
-                )}
+  const canAuditLogins = isPermissionAllowed("admin:profile:login-history:read");
+  const canManagePasskeys = isPermissionAllowed("admin:profile:passkey:read");
+  const canManageAccess =
+    isPermissionAllowed("admin:profile:access:write") && !isUserSuperAdmin();
+  const showSecuritySection =
+    Boolean(scopes) && (canAuditLogins || canManagePasskeys || canManageAccess);
 
-              {scopes &&
-                isPermissionAllowed("admin:profile:access:write") &&
-                !isUserSuperAdmin() && (
-                  <EditorSection title={t("heading.permissions")} icon={KeyRound}>
+  return (
+    <Sheet defaultOpen={true} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:!max-w-[560px] p-0 gap-0 flex flex-col overflow-hidden">
+        <SheetHeader className="px-6 py-4 border-b border-border/60 shrink-0 text-left pr-12">
+          <SheetTitle className="text-base font-semibold tracking-tight">
+            {t("heading.edit-user")}
+          </SheetTitle>
+        </SheetHeader>
+
+        {!user ? (
+          loadError ? (
+            <div className="flex-1 flex items-center justify-center px-6 text-sm text-muted-foreground">
+              <XCircle size={18} className="mr-2 text-destructive" />
+              {t("error.load-failed")}
+            </div>
+          ) : (
+            <div className="flex-1 flex items-center justify-center">
+              <Loader className="!h-auto" />
+            </div>
+          )
+        ) : (
+          <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-border/60">
+            <ProfileCard user={user} />
+
+            {showSecuritySection && (
+              <EditorSection
+                title={
+                  canAuditLogins || canManagePasskeys
+                    ? t("heading.security")
+                    : t("heading.permissions")
+                }
+              >
+                <div className="flex flex-wrap gap-2">
+                  {canAuditLogins && <LoginHistoryDialog user={user} />}
+                  {canManagePasskeys && <PasskeysDialog user={user} />}
+                  {canManageAccess && scopes && (
                     <ScopeSelector
                       entity={user}
                       setEntity={setUser}
@@ -120,39 +119,40 @@ const UserEditor = function ({ params }: { params: { id: string } }) {
                       role={user.role}
                       warning
                     />
-                  </EditorSection>
-                )}
-
-              <EditorSection title={t("heading.basic-info")} icon={UserIcon}>
-                <BasicInfoEditor user={user} setUser={setUser} />
+                  )}
+                </div>
               </EditorSection>
+            )}
 
-              <EditorSection title={t("heading.administration")} icon={Sliders}>
-                <AdminSwitches user={user} setUser={setUser} />
+            <EditorSection title={t("heading.basic-info")}>
+              <BasicInfoEditor user={user} setUser={setUser} />
+            </EditorSection>
+
+            <EditorSection title={t("heading.administration")}>
+              <AdminSwitches user={user} setUser={setUser} />
+            </EditorSection>
+
+            {isPermissionAllowed("admin:profile:subscriptions:write") && (
+              <EditorSection title={t("heading.subscription")}>
+                <SubscriptionManager user={user} setUser={setUser} />
               </EditorSection>
+            )}
 
-              {isPermissionAllowed("admin:profile:subscriptions:write") && (
-                <EditorSection title={t("heading.subscription")} icon={CreditCard}>
-                  <SubscriptionManager user={user} setUser={setUser} />
-                </EditorSection>
-              )}
+            {isPermissionAllowed("admin:profile:credits:write") && (
+              <EditorSection title={t("heading.credits")}>
+                <CreditsEditor user={user} setUser={setUser} />
+              </EditorSection>
+            )}
 
-              {isPermissionAllowed("admin:profile:credits:write") && (
-                <EditorSection title={t("heading.credits")} icon={Coins}>
-                  <CreditsEditor user={user} setUser={setUser} />
-                </EditorSection>
-              )}
-
-              {isPermissionAllowed("admin:profile:custom-data:write") && (
-                <EditorSection title={t("heading.custom-data")} icon={Database}>
-                  <CustomDataEditor user={user} />
-                </EditorSection>
-              )}
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
-    </>
+            {isPermissionAllowed("admin:profile:custom-data:write") && (
+              <EditorSection title={t("heading.custom-data")}>
+                <CustomDataEditor user={user} />
+              </EditorSection>
+            )}
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 };
 

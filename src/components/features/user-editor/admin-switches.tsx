@@ -98,11 +98,13 @@ export default function AdminSwitches({
   };
 
   return (
-    <div className="space-y-4 my-2 mb-6">
-      <div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm bg-card">
-        <div className="space-y-1 pr-4">
-          <Label className="text-base font-medium">{t("label.suspended")}</Label>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+    <div className="divide-y divide-border/50">
+      <div className="flex items-center justify-between gap-4 pb-3">
+        <div className="space-y-0.5">
+          <Label className="text-sm font-medium text-foreground">
+            {t("label.suspended")}
+          </Label>
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {t("message.suspension-description")}
           </p>
         </div>
@@ -116,10 +118,12 @@ export default function AdminSwitches({
         />
       </div>
 
-      <div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm bg-card">
-        <div className="space-y-1 pr-4">
-          <Label className="text-base font-medium">{t("label.verified")}</Label>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+      <div className="flex items-center justify-between gap-4 py-3">
+        <div className="space-y-0.5">
+          <Label className="text-sm font-medium text-foreground">
+            {t("label.verified")}
+          </Label>
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {t("message.verification-description")}
           </p>
         </div>
@@ -130,10 +134,12 @@ export default function AdminSwitches({
         />
       </div>
 
-      <div className="flex flex-row items-center justify-between rounded-lg border p-4 shadow-sm bg-card">
-        <div className="space-y-1 pr-4">
-          <Label className="text-base font-medium">{t("label.restricted")}</Label>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+      <div className="flex items-center justify-between gap-4 pt-3">
+        <div className="space-y-0.5">
+          <Label className="text-sm font-medium text-foreground">
+            {t("label.restricted")}
+          </Label>
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {t("message.restriction-description")}
           </p>
         </div>

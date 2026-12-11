@@ -9,7 +9,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { SheetFooter } from "@/components/ui/sheet";
 import UsersContext, {
   UsersSearchResultsContext,
 } from "@/context/users-context";
@@ -32,7 +31,8 @@ export default function CreditsEditor({
     value: user.credits || 0,
   };
 
-  const { mutateAsync: updateCredits, isPending: submitting } = useUpdateCredits();
+  const { mutateAsync: updateCredits, isPending: submitting } =
+    useUpdateCredits();
 
   const { setUsers } = useContext(UsersContext);
   const { setUsersSearchResults } = useContext(UsersSearchResultsContext);
@@ -88,78 +88,85 @@ export default function CreditsEditor({
   }
 
   return (
-    <div className="grid gap-4">
-      <div className="flex justify-between items-center pb-4 mb-2 border-b">
-        <div>
-          <h3 className="font-medium text-sm text-muted-foreground">{t("label.credits")} Balance</h3>
-          <p className="text-2xl font-semibold">{(user.credits || 0).toLocaleString()}</p>
-        </div>
-      </div>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="value"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  {t("label.credits")}
-                </FormLabel>
-                <FormDescription>
-                  {t("message.credits-description")}
-                </FormDescription>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type="number"
-                    min="0"
-                    placeholder={t("label.enter-credit-amount")}
-                  />
-                </FormControl>
-                <div className="flex gap-2 pt-2">
-                  {[10, 50, 100, 500].map((amount) => (
-                    <Button
-                      key={amount}
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      className="h-7 text-xs"
-                      onClick={() => {
-                        const current = parseInt(form.getValues("value") as any) || 0;
-                        form.setValue("value", current + amount, { shouldValidate: true, shouldDirty: true });
-                      }}
-                    >
-                      +{amount}
-                    </Button>
-                  ))}
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="value"
+          render={({ field }) => (
+            <FormItem>
+              <div className="flex items-baseline justify-between gap-2">
+                <FormLabel className="text-xs">{t("label.credits")}</FormLabel>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  Current:{" "}
+                  <span className="font-medium text-foreground">
+                    {(user.credits || 0).toLocaleString()}
+                  </span>
+                </span>
+              </div>
+              <FormDescription className="text-xs">
+                {t("message.credits-description")}
+              </FormDescription>
+              <FormControl>
+                <Input
+                  {...field}
+                  type="number"
+                  min="0"
+                  placeholder={t("label.enter-credit-amount")}
+                  className="tabular-nums"
+                />
+              </FormControl>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                {[10, 50, 100, 500].map((amount) => (
                   <Button
+                    key={amount}
                     type="button"
-                    variant="ghost"
+                    variant="secondary"
                     size="sm"
-                    className="h-7 text-xs ml-auto"
+                    className="h-7 text-xs px-2.5 tabular-nums"
                     onClick={() => {
-                      form.setValue("value", 0, { shouldValidate: true, shouldDirty: true });
+                      const current =
+                        parseInt(form.getValues("value") as any) || 0;
+                      form.setValue("value", current + amount, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
                     }}
                   >
-                    {t("button.reset")}
+                    +{amount}
                   </Button>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                ))}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs ml-auto text-muted-foreground hover:text-foreground"
+                  onClick={() => {
+                    form.setValue("value", 0, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
+                  }}
+                >
+                  {t("button.reset")}
+                </Button>
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
-          <SheetFooter className="mt-4">
-            <Button
-              type="submit"
-              disabled={submitting}
-            >
-              <Coins className="h-4 w-4 mr-2" />
-              {submitting ? t("button.updating") : t("button.update-credits")}
-            </Button>
-          </SheetFooter>
-        </form>
-      </Form>
-    </div>
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            disabled={submitting}
+            className="w-full sm:w-auto"
+          >
+            <Coins className="h-4 w-4 mr-2" />
+            {submitting ? t("button.updating") : t("button.update-credits")}
+          </Button>
+        </div>
+      </form>
+    </Form>
   );
 }
