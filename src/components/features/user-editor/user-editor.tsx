@@ -41,7 +41,7 @@ const EditorSection = ({
 const UserEditor = function ({ params }: { params: { id: string } }) {
   const [, setLocation] = useLocation();
   const { data: user, isError: loadError } = useUser(params.id);
-  const setUser = () => {};
+  const setUser = () => { };
 
   const { isPermissionAllowed } = usePermissions();
   const { t } = useTranslation();
