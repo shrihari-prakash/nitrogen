@@ -143,8 +143,16 @@ export const useDeleteUserPasskey = () => {
 export const useDeleteUser = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ target }: { target: string }) => {
-      const response = await liquid.admin.users.delete({ target });
+    mutationFn: async ({
+      target,
+      permanent = false,
+    }: {
+      target: string;
+      permanent?: boolean;
+    }) => {
+      const response = permanent
+        ? await liquid.admin.users.permanentDelete({ target })
+        : await liquid.admin.users.delete({ target });
 
       if (!response.ok) {
         const errData: any = response.data;

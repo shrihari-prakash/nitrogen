@@ -329,7 +329,10 @@
   "message.delete-account-final-prompt": "You are about to delete the account for @{{username}}. Please review and wait for the safety timer before confirming.",
   "message.deleting-account": "Deleting account...",
   "message.account-deleted": "Account deleted",
-  "error.account-delete-failed": "Failed to delete account"
+  "error.account-delete-failed": "Failed to delete account",
+  "label.advanced-options": "Advanced",
+  "label.permanent-delete-checkbox": "Permanently purge user records from database",
+  "message.permanent-delete-note": "Bypasses soft deletion and irreversibly removes all user records, tokens, passkeys, and history."
 }
 
 

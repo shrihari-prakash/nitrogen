@@ -36,6 +36,8 @@ export default function DeleteAccountSection({ user }: { user: User }) {
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [permanent, setPermanent] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const [confirmationInput, setConfirmationInput] = useState("");
   const [countdown, setCountdown] = useState(FINAL_STEP_COUNTDOWN_SECONDS);
@@ -45,6 +47,7 @@ export default function DeleteAccountSection({ user }: { user: User }) {
   );
 
   const isSelf = Boolean(me && (me as User)._id === user._id);
+  const isSuperAdmin = Boolean(me && (me as User).role === "super_admin");
 
   const hasHigherRank = useMemo(() => {
     if (!me) return false;
@@ -67,6 +70,8 @@ export default function DeleteAccountSection({ user }: { user: User }) {
 
   const resetDialogState = () => {
     setStep(1);
+    setShowAdvanced(false);
+    setPermanent(false);
     setAcknowledged(false);
     setConfirmationInput("");
     setCountdown(FINAL_STEP_COUNTDOWN_SECONDS);
@@ -99,7 +104,8 @@ export default function DeleteAccountSection({ user }: { user: User }) {
   const handleDelete = async () => {
     if (countdown > 0 || isPending) return;
 
-    const promise = deleteUser({ target: user._id });
+    const usePermanent = isSuperAdmin && permanent;
+    const promise = deleteUser({ target: user._id, permanent: usePermanent });
 
     toast.promise(promise, {
       loading: t("message.deleting-account"),
@@ -116,7 +122,7 @@ export default function DeleteAccountSection({ user }: { user: User }) {
     ? t("message.delete-account-self-disabled")
     : !hasHigherRank
       ? t("message.delete-account-rank-disabled")
-      : isAlreadyDeleted
+      : isAlreadyDeleted && !isSuperAdmin
         ? t("message.delete-account-already-deleted")
         : null;
 
@@ -246,6 +252,49 @@ export default function DeleteAccountSection({ user }: { user: User }) {
                     className="font-mono text-xs"
                   />
                 </div>
+
+                {isSuperAdmin && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowAdvanced((prev) => !prev)}
+                      className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/70 hover:text-muted-foreground transition-colors"
+                    >
+                      <ChevronRight
+                        className={`h-3 w-3 transition-transform ${
+                          showAdvanced ? "rotate-90" : ""
+                        }`}
+                      />
+                      <span>{t("label.advanced-options")}</span>
+                    </button>
+
+                    {showAdvanced && (
+                      <div className="mt-2 rounded-md border border-border/60 bg-muted/30 p-3 space-y-2">
+                        <div className="flex items-start gap-2.5">
+                          <Checkbox
+                            id="delete-account-permanent"
+                            checked={permanent}
+                            onCheckedChange={(checked) =>
+                              setPermanent(checked === true)
+                            }
+                            className="mt-0.5"
+                          />
+                          <div className="space-y-1">
+                            <Label
+                              htmlFor="delete-account-permanent"
+                              className="text-xs font-normal text-foreground cursor-pointer"
+                            >
+                              {t("label.permanent-delete-checkbox")}
+                            </Label>
+                            <p className="text-[11px] text-muted-foreground leading-relaxed">
+                              {t("message.permanent-delete-note")}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="space-y-4 py-2">
