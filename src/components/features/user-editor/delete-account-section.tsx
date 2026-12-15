@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { AlertTriangle, ShieldAlert, Trash2 } from "lucide-react";
+import { AlertTriangle, ChevronRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -33,14 +33,14 @@ export default function DeleteAccountSection({ user }: { user: User }) {
   const { roles } = useContext(RolesContext);
   const { mutateAsync: deleteUser, isPending } = useDeleteUser();
 
+  const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
-  const [permanent, setPermanent] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const [confirmationInput, setConfirmationInput] = useState("");
   const [countdown, setCountdown] = useState(FINAL_STEP_COUNTDOWN_SECONDS);
 
-  const isAlreadySoftDeleted = Boolean(
+  const isAlreadyDeleted = Boolean(
     (user as User & { isDeleted?: boolean }).isDeleted || user.deleted
   );
 
@@ -67,7 +67,6 @@ export default function DeleteAccountSection({ user }: { user: User }) {
 
   const resetDialogState = () => {
     setStep(1);
-    setPermanent(isAlreadySoftDeleted);
     setAcknowledged(false);
     setConfirmationInput("");
     setCountdown(FINAL_STEP_COUNTDOWN_SECONDS);
@@ -99,18 +98,12 @@ export default function DeleteAccountSection({ user }: { user: User }) {
 
   const handleDelete = async () => {
     if (countdown > 0 || isPending) return;
-    const isPermanentDelete = isAlreadySoftDeleted || permanent;
 
-    const promise = deleteUser({
-      target: user._id,
-      permanent: isPermanentDelete,
-    });
+    const promise = deleteUser({ target: user._id });
 
     toast.promise(promise, {
       loading: t("message.deleting-account"),
-      success: isPermanentDelete
-        ? t("message.account-permanently-deleted")
-        : t("message.account-soft-deleted"),
+      success: t("message.account-deleted"),
       error: (err: any) => err?.message || t("error.account-delete-failed"),
     });
 
@@ -123,7 +116,9 @@ export default function DeleteAccountSection({ user }: { user: User }) {
     ? t("message.delete-account-self-disabled")
     : !hasHigherRank
       ? t("message.delete-account-rank-disabled")
-      : null;
+      : isAlreadyDeleted
+        ? t("message.delete-account-already-deleted")
+        : null;
 
   const displayName =
     [user.firstName, user.lastName].filter(Boolean).join(" ") ||
@@ -131,36 +126,48 @@ export default function DeleteAccountSection({ user }: { user: User }) {
     identifier;
 
   return (
-    <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4 space-y-3">
-      <div className="flex items-start gap-3">
-        <ShieldAlert className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-foreground">
-            {t("heading.delete-account")}
-          </p>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t("message.danger-zone-description")}
-          </p>
-          {disabledReason && (
-            <p className="text-xs text-destructive pt-1">{disabledReason}</p>
-          )}
-        </div>
-      </div>
+    <section className="px-6 py-4">
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex w-full items-center justify-between text-xs text-muted-foreground/80 hover:text-muted-foreground transition-colors"
+      >
+        <span>{t("heading.danger-zone")}</span>
+        <ChevronRight
+          className={`h-3.5 w-3.5 transition-transform ${
+            expanded ? "rotate-90" : ""
+          }`}
+        />
+      </button>
 
-      <div className="flex justify-end">
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-          <DialogTrigger asChild>
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              disabled={Boolean(disabledReason)}
-              className="gap-1.5"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t("button.delete-account")}
-            </Button>
-          </DialogTrigger>
+      {expanded && (
+        <div className="mt-3 rounded-lg border border-border/70 bg-muted/30 p-3.5 space-y-3">
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-foreground">
+              {t("heading.delete-account")}
+            </p>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t("message.danger-zone-description")}
+            </p>
+            {disabledReason && (
+              <p className="text-xs text-destructive pt-1">{disabledReason}</p>
+            )}
+          </div>
+
+          <div className="flex justify-end">
+            <Dialog open={open} onOpenChange={handleOpenChange}>
+              <DialogTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={Boolean(disabledReason)}
+                  className="gap-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {t("button.delete-account")}
+                </Button>
+              </DialogTrigger>
 
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
@@ -201,58 +208,6 @@ export default function DeleteAccountSection({ user }: { user: User }) {
                     <span className="font-mono text-foreground">{user._id}</span>
                   </div>
                 </div>
-
-                {isAlreadySoftDeleted ? (
-                  <Alert variant="destructive">
-                    <AlertDescription className="text-xs">
-                      {t("message.delete-account-already-soft-deleted")}
-                    </AlertDescription>
-                  </Alert>
-                ) : (
-                  <div className="space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => setPermanent(false)}
-                      className={`w-full text-left rounded-lg border p-3 transition-colors ${
-                        !permanent
-                          ? "border-foreground/40 bg-muted/50"
-                          : "border-border/60 hover:bg-muted/30"
-                      }`}
-                    >
-                      <p className="text-xs font-medium text-foreground">
-                        {t("label.soft-delete")}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {t("message.soft-delete-description")}
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPermanent(true)}
-                      className={`w-full text-left rounded-lg border p-3 transition-colors ${
-                        permanent
-                          ? "border-destructive/60 bg-destructive/10"
-                          : "border-border/60 hover:bg-muted/30"
-                      }`}
-                    >
-                      <p className="text-xs font-medium text-destructive">
-                        {t("label.permanent-delete")}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {t("message.permanent-delete-description")}
-                      </p>
-                    </button>
-                  </div>
-                )}
-
-                {(permanent || isAlreadySoftDeleted) && (
-                  <Alert variant="destructive">
-                    <AlertDescription className="text-xs">
-                      {t("message.permanent-delete-warning")}
-                    </AlertDescription>
-                  </Alert>
-                )}
 
                 <div className="flex items-start gap-2.5 pt-1">
                   <Checkbox
@@ -297,10 +252,6 @@ export default function DeleteAccountSection({ user }: { user: User }) {
                 <Alert variant="destructive">
                   <AlertDescription className="text-xs leading-relaxed">
                     {t("message.delete-account-final-prompt", {
-                      mode:
-                        permanent || isAlreadySoftDeleted
-                          ? "permanently delete"
-                          : "soft delete",
                       username: identifier,
                     })}
                   </AlertDescription>
@@ -345,9 +296,7 @@ export default function DeleteAccountSection({ user }: { user: User }) {
                   >
                     {countdown > 0
                       ? t("button.wait-seconds", { seconds: countdown })
-                      : permanent || isAlreadySoftDeleted
-                        ? t("button.confirm-permanent-delete")
-                        : t("button.confirm-soft-delete")}
+                      : t("button.confirm-delete-account")}
                   </Button>
                 </>
               )}
@@ -356,5 +305,7 @@ export default function DeleteAccountSection({ user }: { user: User }) {
         </Dialog>
       </div>
     </div>
+      )}
+    </section>
   );
 }

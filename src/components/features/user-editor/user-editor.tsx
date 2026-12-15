@@ -152,9 +152,7 @@ const UserEditor = function ({ params }: { params: { id: string } }) {
             )}
 
             {isPermissionAllowed("admin:profile:delete") && (
-              <EditorSection title={t("heading.danger-zone")}>
-                <DeleteAccountSection user={user} />
-              </EditorSection>
+              <DeleteAccountSection user={user} />
             )}
           </div>
         )}
