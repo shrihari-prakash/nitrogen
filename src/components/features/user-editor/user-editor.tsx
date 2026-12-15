@@ -17,6 +17,7 @@ import usePermissions from "@/hooks/use-permissions";
 import SubscriptionManager from "./subscription-manager";
 import CustomDataEditor from "./custom-data-editor";
 import CreditsEditor from "./credits-editor";
+import DeleteAccountSection from "./delete-account-section";
 import { LoginHistoryDialog } from "./login-history-dialog";
 import { PasskeysDialog } from "./passkeys-dialog";
 import { useTranslation } from "react-i18next";
@@ -147,6 +148,12 @@ const UserEditor = function ({ params }: { params: { id: string } }) {
             {isPermissionAllowed("admin:profile:custom-data:write") && (
               <EditorSection title={t("heading.custom-data")}>
                 <CustomDataEditor user={user} />
+              </EditorSection>
+            )}
+
+            {isPermissionAllowed("admin:profile:delete") && (
+              <EditorSection title={t("heading.danger-zone")}>
+                <DeleteAccountSection user={user} />
               </EditorSection>
             )}
           </div>

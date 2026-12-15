@@ -309,7 +309,34 @@
   "label.passkey-never-used": "Never used",
   "action.delete-passkey": "Delete Passkey",
   "label.passkeys-count": "{{count}} passkey",
-  "label.passkeys-count_other": "{{count}} passkeys"
+  "label.passkeys-count_other": "{{count}} passkeys",
+
+  "heading.danger-zone": "Danger Zone",
+  "heading.delete-account": "Delete Account",
+  "heading.confirm-account-deletion": "Confirm Account Deletion",
+  "heading.final-deletion-confirmation": "Final Confirmation Required",
+  "button.delete-account": "Delete Account...",
+  "button.continue-to-final-step": "Continue to Final Step",
+  "button.back": "Back",
+  "button.confirm-soft-delete": "Soft Delete Account",
+  "button.confirm-permanent-delete": "Permanently Delete Account",
+  "button.wait-seconds": "Wait {{seconds}}s...",
+  "label.soft-delete": "Soft Delete (Deactivate & Revoke Sessions)",
+  "label.permanent-delete": "Permanent Delete (Irreversible Purge)",
+  "message.danger-zone-description": "Destructive actions here immediately revoke all active sessions and can permanently destroy user data.",
+  "message.delete-account-self-disabled": "You cannot delete your own account from the admin panel.",
+  "message.delete-account-rank-disabled": "Your role rank is not high enough to delete this user.",
+  "message.delete-account-already-soft-deleted": "This account is already soft-deleted. You can only permanently purge its records.",
+  "message.soft-delete-description": "Marks the account as deleted, logs the user out everywhere, and revokes all active tokens.",
+  "message.permanent-delete-description": "Permanently destroys the user record, tokens, passkeys, login history, follow graph, blocks, and profile picture. This cannot be undone.",
+  "message.permanent-delete-warning": "Warning: Permanent deletion is completely irreversible. All data associated with this user will be purged from the database.",
+  "message.delete-account-acknowledge": "I understand that this action will immediately revoke all sessions for this user and cannot be easily undone.",
+  "message.delete-account-type-phrase": "To continue, type {{phrase}} exactly in the box below:",
+  "message.delete-account-final-prompt": "You are about to {{mode}} the account for @{{username}}. Please review and wait for the safety timer before confirming.",
+  "message.deleting-account": "Deleting account...",
+  "message.account-soft-deleted": "Account soft-deleted",
+  "message.account-permanently-deleted": "Account permanently deleted",
+  "error.account-delete-failed": "Failed to delete account"
 }
 
 

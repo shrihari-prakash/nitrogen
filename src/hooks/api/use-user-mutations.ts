@@ -139,3 +139,35 @@ export const useDeleteUserPasskey = () => {
     },
   });
 };
+
+export const useDeleteUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      target,
+      permanent = false,
+    }: {
+      target: string;
+      permanent?: boolean;
+    }) => {
+      const response = permanent
+        ? await liquid.admin.users.permanentDelete({ target })
+        : await liquid.admin.users.delete({ target, permanent: false });
+
+      if (!response.ok) {
+        const errData: any = response.data;
+        throw new Error(
+          errData?.additionalInfo?.message ||
+            errData?.error ||
+            errData?.message ||
+            "Failed to delete account"
+        );
+      }
+      return response.data;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.removeQueries({ queryKey: ["user", variables.target] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
+  });
+};
