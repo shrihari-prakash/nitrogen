@@ -53,6 +53,7 @@
   "heading.import-complete": "Import Complete",
   "heading.importing-users": "Creating Users in Liquid...",
   "heading.system-settings": "System Settings & Configuration",
+  "heading.host-runtime": "Host & Runtime",
 
   "action.download-template": "Template CSV",
   "action.mask-passwords": "Mask passwords",
@@ -201,6 +202,11 @@
   "label.throughput-uptime": "Requests & Uptime",
   "label.disabled": "Disabled",
   "label.requests": "requests",
+  "label.requests-handled": "Requests Handled",
+  "label.health": "Health",
+  "label.processor": "Processor",
+  "label.parameter": "Parameter",
+  "label.value": "Value",
   "label.uptime": "System Uptime",
   "label.search-settings": "Search configurations...",
 
